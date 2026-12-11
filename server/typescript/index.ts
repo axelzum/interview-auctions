@@ -36,6 +36,22 @@ interface Bid {
 	timestamp: Date;
 }
 
+interface PaginatedListingsResponse {
+	data: Listing[];
+	metadata: {
+		page: number;
+		size: number;
+		totalPages: number;
+	};
+	links: {
+		self: string;
+		next: string | null;
+		prev: string | null;
+		first: string;
+		last: string;
+	};
+}
+
 interface BidRequest {
 	bidder: string;
 	amount: number;
@@ -65,9 +81,49 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
 // GET /api/listings
-app.get("/api/listings", (_req: Request, res: Response<Listing[]>) => {
-	res.json(listings);
-});
+app.get(
+	"/api/listings",
+	(
+		req: Request<{}, PaginatedListingsResponse, {}, { page?: string; size?: string }>,
+		res: Response<PaginatedListingsResponse | { error: string }>,
+	) => {
+		const page = Number(req.query.page) || 1;
+		const size = Number(req.query.size) || 10;
+
+		if (page < 0 || size <= 0) {
+			return res
+				.status(400)
+				.json({ error: "Page and size must be positive integers" });
+		}
+
+		const totalPages = Math.ceil(listings.length / size);
+		const pageUrl = (pageNumber: number) => {
+			const url = new URL(
+				req.originalUrl,
+				`${req.protocol}://${req.get("host")}`,
+			);
+			url.searchParams.set("page", String(pageNumber));
+			url.searchParams.set("size", String(size));
+			return url.toString();
+		};
+
+		return res.json({
+			data: listings.slice((page - 1) * size, page * size),
+			metadata: {
+				page,
+				size,
+				totalPages,
+			},
+			links: {
+				self: pageUrl(page),
+				next: page < totalPages ? pageUrl(page + 1) : null,
+				prev: page > 1 ? pageUrl(page - 1) : null,
+				first: pageUrl(1),
+				last: pageUrl(totalPages),
+			},
+		});
+	},
+);
 
 // POST /api/listings
 app.post("/api/listings", (req: Request<{}, Listing, CreateListingRequest>, res: Response<Listing | {error: string}>) => {

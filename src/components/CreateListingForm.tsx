@@ -10,11 +10,9 @@ export default function CreateListingForm({ onSuccess }: Props) {
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
-	const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-		e.preventDefault();
+	const handleSubmit = async (data: FormData) => {
 		setError(null);
 
-		const data = new FormData(e.currentTarget);
 		const title = (data.get("title") as string).trim();
 
 		if (!title) {
@@ -26,7 +24,6 @@ export default function CreateListingForm({ onSuccess }: Props) {
 		try {
 			const listing = await createListing({ title });
 			onSuccess(listing);
-			e.currentTarget.reset();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to create listing");
 		} finally {
@@ -35,7 +32,7 @@ export default function CreateListingForm({ onSuccess }: Props) {
 	};
 
 	return (
-		<form className="bid-form" onSubmit={handleSubmit}>
+		<form className="bid-form" action={handleSubmit}>
 			<h4 className="bid-form__title">New Listing</h4>
 			{error && <div className="bid-form__error">{error}</div>}
 			<div className="bid-form__field">

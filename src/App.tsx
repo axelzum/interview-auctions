@@ -1,27 +1,35 @@
 import { useEffect, useState } from "react";
-import { getListings } from "./api/listings";
+import { getListings, type PaginatedListings } from "./api/listings";
 import CreateListingForm from "./components/CreateListingForm";
-import ListingCard from "./components/ListingCard";
 import ListingDetail from "./components/ListingDetail";
+import ListingsPanel from "./components/ListingsPanel";
 import type { Listing } from "./types";
 
 export default function App() {
 	const [listings, setListings] = useState<Listing[]>([]);
+	const [page, setPage] = useState(1);
+	const [pageSize, setPageSize] = useState(2);
+	const [pagination, setPagination] = useState<PaginatedListings | null>(null);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [showCreateForm, setShowCreateForm] = useState(false);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
-		getListings()
-			.then((data) => setListings(data))
+		setLoading(true);
+		setError(null);
+		getListings(page, pageSize)
+			.then((response) => {
+				setListings(response.data);
+				setPagination(response);
+			})
 			.catch((err) =>
 				setError(
 					err instanceof Error ? err.message : "Failed to load listings",
-				),
+				)
 			)
 			.finally(() => setLoading(false));
-	}, []);
+	}, [page, pageSize]);
 
 	const selectedListing = listings.find((l) => l.id === selectedId) ?? null;
 
@@ -29,10 +37,20 @@ export default function App() {
 		setListings((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
 	};
 
-	const handleListingCreated = (listing: Listing) => {
-		setListings((prev) => [...prev, listing]);
+	const handleListingCreated = async (listing: Listing) => {
 		setSelectedId(listing.id);
 		setShowCreateForm(false);
+		try {
+			const latestPage = await getListings(
+				pagination?.metadata.totalPages ?? 1,
+				pageSize,
+			);
+			setListings(latestPage.data);
+			setPagination(latestPage);
+			setPage(latestPage.metadata.totalPages);
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Failed to load listings");
+		}
 	};
 
 	return (
@@ -42,40 +60,28 @@ export default function App() {
 				<p className="app-header__subtitle">Farm Equipment Marketplace</p>
 			</header>
 			<div className="app-body">
-				<aside className="panel panel--left">
-					<div className="panel__heading-row">
-						<h2 className="panel__heading">Listings</h2>
-						<button
-							type="button"
-							className="panel__heading-action"
-							onClick={() => {
-								setShowCreateForm(true);
-								setSelectedId(null);
-							}}
-						>
-							+ New
-						</button>
-					</div>
-					{loading && <div className="state-message">Loading listings…</div>}
-					{error && (
-						<div className="state-message state-message--error">{error}</div>
-					)}
-					{!loading && !error && (
-						<div className="listing-grid">
-							{listings.map((listing) => (
-								<ListingCard
-									key={listing.id}
-									listing={listing}
-									isSelected={listing.id === selectedId}
-									onClick={() => {
-										setSelectedId(listing.id);
-										setShowCreateForm(false);
-									}}
-								/>
-							))}
-						</div>
-					)}
-				</aside>
+				<ListingsPanel
+					listings={listings}
+					selectedId={selectedId}
+					page={page}
+					pageSize={pageSize}
+					pagination={pagination}
+					loading={loading}
+					error={error}
+					onSelect={(listing) => {
+						setSelectedId(listing.id);
+						setShowCreateForm(false);
+					}}
+					onCreate={() => {
+						setShowCreateForm(true);
+						setSelectedId(null);
+					}}
+					onPageChange={setPage}
+					onPageSizeChange={(size) => {
+						setPageSize(size);
+						setPage(1);
+					}}
+				/>
 				<main className="panel panel--right">
 					{showCreateForm ? (
 						<CreateListingForm onSuccess={handleListingCreated} />

@@ -118,6 +118,54 @@ body {
 	gap: 12px;
 }
 
+.listing-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.listing-controls__size {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #555;
+	font-size: 0.8rem;
+}
+
+.listing-controls__size select {
+	padding: 5px 8px;
+	border: 1px solid #ccc;
+	border-radius: 5px;
+	background: #fff;
+	color: #1a1a1a;
+	font: inherit;
+}
+
+.listing-pagination {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #555;
+	font-size: 0.8rem;
+}
+
+.listing-pagination button {
+	padding: 5px 8px;
+	border: 1px solid #ccc;
+	border-radius: 5px;
+	background: #fff;
+	color: #0d3d52;
+	font: inherit;
+	cursor: pointer;
+}
+
+.listing-pagination button:disabled {
+	color: #aaa;
+	cursor: not-allowed;
+}
+
 /* ============================================================
    Listing card
    ============================================================ */

@@ -1,7 +1,30 @@
 import type {Bid, Listing} from "../types";
 
-export async function getListings(): Promise<Listing[]> {
-	const res = await fetch("/api/listings");
+export interface PaginatedListings {
+	data: Listing[];
+	metadata: {
+		page: number;
+		size: number;
+		totalPages: number;
+	};
+	links: {
+		self: string;
+		next: string | null;
+		prev: string | null;
+		first: string;
+		last: string;
+	};
+}
+
+export async function getListings(
+	page: number,
+	size: number,
+): Promise<PaginatedListings> {
+	const params = new URLSearchParams({
+		page: String(page),
+		size: String(size),
+	});
+	const res = await fetch(`/api/listings?${params}`);
 	if (!res.ok) throw new Error("Failed to fetch listings");
 	return res.json();
 }
