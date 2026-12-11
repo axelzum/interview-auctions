@@ -1,8 +1,11 @@
 export type CountdownTone = "blue" | "yellow" | "red" | "ended";
 
-export function formatCountdown(endsAt: string, now: number): {countdown: string; color?: CountdownTone} {
+export function formatCountdown(
+	endsAt: string,
+	now: number,
+): { countdown: string; color?: CountdownTone } {
 	const remaining = Date.parse(endsAt) - now;
-	if (remaining <= 0) return {countdown: "Ended"};
+	if (remaining <= 0) return { countdown: "Ended" };
 
 	const totalSeconds = Math.floor(remaining / 1000);
 	const days = Math.floor(totalSeconds / 86400);

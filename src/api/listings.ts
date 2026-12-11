@@ -1,4 +1,4 @@
-import type {Bid, Listing} from "../types";
+import type { Bid, Listing } from "../types";
 
 export interface PaginatedListings {
 	data: Listing[];

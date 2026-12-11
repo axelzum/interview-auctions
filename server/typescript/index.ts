@@ -1,9 +1,9 @@
+import cors from "cors";
 import { randomUUID } from "crypto";
+import express, { type Request, type Response } from "express";
 import { readFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
-import cors from "cors";
-import express, { type Request, type Response } from "express";
 
 const PORT = 3001;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -74,7 +74,10 @@ const bidSubscribers = new Set<Response>();
 
 function closeExpiredListings(currentTime = Date.now()): void {
 	for (const listing of listings) {
-		if (listing.status !== "closed" && Date.parse(listing.endsAt) <= currentTime) {
+		if (
+			listing.status !== "closed" &&
+			Date.parse(listing.endsAt) <= currentTime
+		) {
 			listing.status = "closed";
 		}
 	}
@@ -93,10 +96,15 @@ app.use(express.json());
 app.get(
 	"/api/listings",
 	(
-		req: Request<{}, PaginatedListingsResponse, {}, { page?: string; size?: string }>,
+		req: Request<
+			{},
+			PaginatedListingsResponse,
+			{},
+			{ page?: string; size?: string }
+		>,
 		res: Response<PaginatedListingsResponse | { error: string }>,
 	) => {
-        closeExpiredListings();
+		closeExpiredListings();
 		const page = Number(req.query.page) || 1;
 		const size = Number(req.query.size) || 10;
 
@@ -136,101 +144,123 @@ app.get(
 );
 
 // POST /api/listings
-app.post("/api/listings", (req: Request<{}, Listing, CreateListingRequest>, res: Response<Listing | {error: string}>) => {
-	const { title } = req.body;
+app.post(
+	"/api/listings",
+	(
+		req: Request<{}, Listing, CreateListingRequest>,
+		res: Response<Listing | { error: string }>,
+	) => {
+		const { title } = req.body;
 
-	if (!title || typeof title !== "string" || title.trim() === "") {
-		return res.status(400).json({ error: "Title is required" });
-	}
+		if (!title || typeof title !== "string" || title.trim() === "") {
+			return res.status(400).json({ error: "Title is required" });
+		}
 
-	const listing: Listing = {
-		id: randomUUID(),
-		title: title.trim(),
-		description: "",
-		category: "implement",
-		startingPrice: 0,
-		currentBidId: null,
-		currentBid: 0,
-		currentBidder: null,
-		status: "active",
-		endsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-		imageUrl: "",
-	};
+		const listing: Listing = {
+			id: randomUUID(),
+			title: title.trim(),
+			description: "",
+			category: "implement",
+			startingPrice: 0,
+			currentBidId: null,
+			currentBid: 0,
+			currentBidder: null,
+			status: "active",
+			endsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+			imageUrl: "",
+		};
 
-	listings.push(listing);
-	return res.status(201).json(listing);
-});
+		listings.push(listing);
+		return res.status(201).json(listing);
+	},
+);
 
 // GET /api/listings/:id
-app.get("/api/listings/:id", (req: Request<{id: string}, Listing>, res: Response<Listing | {error: string}>) => {
-	closeExpiredListings();
-	const listing = listings.find((l) => l.id === req.params.id);
-	if (!listing) {
-		return res.status(404).json({ error: "Listing not found" });
-	}
-	return res.json(listing);
-});
+app.get(
+	"/api/listings/:id",
+	(
+		req: Request<{ id: string }, Listing>,
+		res: Response<Listing | { error: string }>,
+	) => {
+		closeExpiredListings();
+		const listing = listings.find((l) => l.id === req.params.id);
+		if (!listing) {
+			return res.status(404).json({ error: "Listing not found" });
+		}
+		return res.json(listing);
+	},
+);
 
 // POST /api/listings/:id/bids
-app.post("/api/listings/:id/bids", (req: Request<{id: string}, Listing, BidRequest>, res: Response<Listing | {error: string}>) => {
-	closeExpiredListings();
-	const listing = listings.find((l) => l.id === req.params.id);
-	if (!listing) {
-		return res.status(404).json({ error: "Listing not found" });
-	}
+app.post(
+	"/api/listings/:id/bids",
+	(
+		req: Request<{ id: string }, Listing, BidRequest>,
+		res: Response<Listing | { error: string }>,
+	) => {
+		closeExpiredListings();
+		const listing = listings.find((l) => l.id === req.params.id);
+		if (!listing) {
+			return res.status(404).json({ error: "Listing not found" });
+		}
 
-	if (listing.status !== "active") {
-		return res
-			.status(400)
-			.json({ error: "This listing is not currently active" });
-	}
+		if (listing.status !== "active") {
+			return res
+				.status(400)
+				.json({ error: "This listing is not currently active" });
+		}
 
-	const bid = req.body;
+		const bid = req.body;
 
-	if (
-		!bid.bidder ||
-		typeof bid.bidder !== "string" ||
-		bid.bidder.trim() === ""
-	) {
-		return res.status(400).json({ error: "Bidder name is required" });
-	}
+		if (
+			!bid.bidder ||
+			typeof bid.bidder !== "string" ||
+			bid.bidder.trim() === ""
+		) {
+			return res.status(400).json({ error: "Bidder name is required" });
+		}
 
-	if (typeof bid.amount !== "number" || isNaN(bid.amount) || bid.amount <= 0) {
-		return res
-			.status(400)
-			.json({ error: "Bid amount must be a positive number" });
-	}
+		if (
+			typeof bid.amount !== "number" ||
+			Number.isNaN(bid.amount) ||
+			bid.amount <= 0
+		) {
+			return res
+				.status(400)
+				.json({ error: "Bid amount must be a positive number" });
+		}
 
-	if (bid.amount <= listing.currentBid) {
-		return res.status(400).json({
-			error: `Bid must be greater than the current bid of $${listing.currentBid.toLocaleString()}`,
-		});
-	}
+		if (bid.amount <= listing.currentBid) {
+			return res.status(400).json({
+				error: `Bid must be greater than the current bid of $${listing.currentBid.toLocaleString()}`,
+			});
+		}
 
-	const newBid = {
-		id: randomUUID(),
-		bidder: bid.bidder.trim(),
-		amount: bid.amount,
-		timestamp: new Date()
-	};
+		const newBid = {
+			id: randomUUID(),
+			bidder: bid.bidder.trim(),
+			amount: bid.amount,
+			timestamp: new Date(),
+		};
 
-	listing.currentBid = newBid.amount;
-	listing.currentBidder = newBid.bidder;
-	listing.currentBidId = newBid.id;
+		listing.currentBid = newBid.amount;
+		listing.currentBidder = newBid.bidder;
+		listing.currentBidId = newBid.id;
 
-	if (!bidsByListing[listing.id]) {
-		bidsByListing[listing.id] = [newBid];
-	} else {
-		bidsByListing[listing.id].push(newBid);
-	}
+		if (!bidsByListing[listing.id]) {
+			bidsByListing[listing.id] = [newBid];
+		} else {
+			bidsByListing[listing.id].push(newBid);
+		}
 
-	const bidEvent = JSON.stringify({ listingId: listing.id, bid: newBid });
-	for (const subscriber of bidSubscribers) {
-		subscriber.write(`event: bid\ndata: ${bidEvent}\n\n`);
-	}
+		const bidEvent = JSON.stringify({ listingId: listing.id, bid: newBid });
+		for (const subscriber of bidSubscribers) {
+			subscriber.write(`event: bid\ndata: ${bidEvent}\n\n`);
+		}
 
-	return res.status(201).json(listing);
-});
+		return res.status(201).json(listing);
+	},
+);
 
 // GET /api/bids/events
 app.get("/api/bids/events", (_req: Request, res: Response) => {
@@ -250,17 +280,25 @@ app.get("/api/bids/events", (_req: Request, res: Response) => {
 });
 
 // GET /api/listings/:id/bids
-app.get("/api/listings/:id/bids", (req: Request<{id: string}, Bid[]>, res: Response<Bid[] | {error: string}>) => {
-	const listing = listings.find((l) => l.id === req.params.id);
+app.get(
+	"/api/listings/:id/bids",
+	(
+		req: Request<{ id: string }, Bid[]>,
+		res: Response<Bid[] | { error: string }>,
+	) => {
+		const listing = listings.find((l) => l.id === req.params.id);
 
-	if (!listing) {
-		return res.status(404).json({ error: "Listing not found" });
-	}
+		if (!listing) {
+			return res.status(404).json({ error: "Listing not found" });
+		}
 
-	const bids = bidsByListing[req.params.id] ?? [];
+		const bids = bidsByListing[req.params.id] ?? [];
 
-	return res.json(bids.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()));
-})
+		return res.json(
+			bids.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()),
+		);
+	},
+);
 
 setInterval(closeExpiredListings, 1000);
 

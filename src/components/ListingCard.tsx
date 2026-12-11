@@ -15,7 +15,10 @@ export default function ListingCard({
 	onClick,
 }: Props) {
 	const closed = listing.status === "closed";
-	const {countdown, color: countdownColor} = formatCountdown(listing.endsAt, currentTime);
+	const { countdown, color: countdownColor } = formatCountdown(
+		listing.endsAt,
+		currentTime,
+	);
 
 	return (
 		<div
@@ -42,9 +45,7 @@ export default function ListingCard({
 				<div
 					className={`listing-card__time ${closed ? "listing-card__time--ended countdown--ended" : `countdown--${countdownColor}`}`}
 				>
-					{listing.status === "closed"
-						? "Ended"
-						: countdown}
+					{listing.status === "closed" ? "Ended" : countdown}
 				</div>
 			</div>
 		</div>

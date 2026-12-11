@@ -1,7 +1,7 @@
-import BidForm from "./BidForm";
 import type { Listing } from "../types";
-import BidHistory from "./BidHistory";
 import { formatCountdown } from "../utils/countdown";
+import BidForm from "./BidForm";
+import BidHistory from "./BidHistory";
 
 interface Props {
 	listing: Listing;
@@ -24,7 +24,10 @@ export default function ListingDetail({
 	currentTime,
 	onBidSuccess,
 }: Props) {
-	const {countdown, color: countdownColor} = formatCountdown(listing.endsAt, currentTime);
+	const { countdown, color: countdownColor } = formatCountdown(
+		listing.endsAt,
+		currentTime,
+	);
 
 	return (
 		<div className="listing-detail">
@@ -69,9 +72,7 @@ export default function ListingDetail({
 					<span
 						className={`meta-value countdown--${listing.status === "closed" ? "ended" : countdownColor}`}
 					>
-						{listing.status === "closed"
-							? "Ended"
-							: countdown}
+						{listing.status === "closed" ? "Ended" : countdown}
 					</span>
 				</div>
 				<div className="meta-row">

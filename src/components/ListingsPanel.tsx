@@ -108,10 +108,10 @@ export default function ListingsPanel({
 									setStatusFilter(value as ListingStatusFilter);
 								}}
 							>
-								<option value="all">{'All statuses'}</option>
-								<option value="active">{'Active'}</option>
-								<option value="closed">{'Closed'}</option>
-								<option value="pending">{'Pending'}</option>
+								<option value="all">{"All statuses"}</option>
+								<option value="active">{"Active"}</option>
+								<option value="closed">{"Closed"}</option>
+								<option value="pending">{"Pending"}</option>
 							</select>
 						</label>
 						<label className="listing-controls__filter">
@@ -123,9 +123,11 @@ export default function ListingsPanel({
 									setSortBy(value as ListingSort);
 								}}
 							>
-								<option value="endsAt-asc">{'Ending soonest'}</option>
-								<option value="endsAt-desc">{'Ending latest'}</option>
-								<option value="currentBid-asc">{'Current bid: low to high'}</option>
+								<option value="endsAt-asc">{"Ending soonest"}</option>
+								<option value="endsAt-desc">{"Ending latest"}</option>
+								<option value="currentBid-asc">
+									{"Current bid: low to high"}
+								</option>
 								<option value="currentBid-desc">
 									{"Current bid: high to low"}
 								</option>
