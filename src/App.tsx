@@ -8,6 +8,7 @@ import type { Listing } from "./types";
 export default function App() {
 	// TODO: SOOO much prop drilling. Add React Context.
 	const [listings, setListings] = useState<Listing[]>([]);
+	const [currentTime, setCurrentTime] = useState(() => Date.now());
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(2);
 	const [pagination, setPagination] = useState<PaginatedListings | null>(null);
@@ -31,6 +32,29 @@ export default function App() {
 			)
 			.finally(() => setLoading(false));
 	}, [page, pageSize]);
+
+	useEffect(() => {
+		const timer = window.setInterval(() => {
+			const now = Date.now();
+			setCurrentTime(now);
+			setListings((prev) => {
+				let changed = false;
+				const updated = prev.map((listing) => {
+					if (
+						listing.status !== "closed" &&
+						Date.parse(listing.endsAt) <= now
+					) {
+						changed = true;
+						return { ...listing, status: "closed" } as Listing;
+					}
+					return listing;
+				});
+				return changed ? updated : prev;
+			});
+		}, 1000);
+
+		return () => window.clearInterval(timer);
+	}, []);
 
 	const selectedListing = listings.find((l) => l.id === selectedId) ?? null;
 
@@ -69,6 +93,7 @@ export default function App() {
 					pagination={pagination}
 					loading={loading}
 					error={error}
+					currentTime={currentTime}
 					onSelect={(listing) => {
 						setSelectedId(listing.id);
 						setShowCreateForm(false);
@@ -89,6 +114,7 @@ export default function App() {
 					) : selectedListing ? (
 						<ListingDetail
 							listing={selectedListing}
+							currentTime={currentTime}
 							onBidSuccess={handleBidSuccess}
 						/>
 					) : (

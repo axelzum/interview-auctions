@@ -71,6 +71,14 @@ const listings: Listing[] = JSON.parse(
 
 const bidsByListing: Record<string, Bid[]> = {};
 
+function closeExpiredListings(currentTime = Date.now()): void {
+	for (const listing of listings) {
+		if (listing.status !== "closed" && Date.parse(listing.endsAt) <= currentTime) {
+			listing.status = "closed";
+		}
+	}
+}
+
 // ============================================================
 // App
 // ============================================================
@@ -87,6 +95,7 @@ app.get(
 		req: Request<{}, PaginatedListingsResponse, {}, { page?: string; size?: string }>,
 		res: Response<PaginatedListingsResponse | { error: string }>,
 	) => {
+        closeExpiredListings();
 		const page = Number(req.query.page) || 1;
 		const size = Number(req.query.size) || 10;
 
@@ -153,6 +162,7 @@ app.post("/api/listings", (req: Request<{}, Listing, CreateListingRequest>, res:
 
 // GET /api/listings/:id
 app.get("/api/listings/:id", (req: Request<{id: string}, Listing>, res: Response<Listing | {error: string}>) => {
+	closeExpiredListings();
 	const listing = listings.find((l) => l.id === req.params.id);
 	if (!listing) {
 		return res.status(404).json({ error: "Listing not found" });
@@ -162,6 +172,7 @@ app.get("/api/listings/:id", (req: Request<{id: string}, Listing>, res: Response
 
 // POST /api/listings/:id/bids
 app.post("/api/listings/:id/bids", (req: Request<{id: string}, Listing, BidRequest>, res: Response<Listing | {error: string}>) => {
+	closeExpiredListings();
 	const listing = listings.find((l) => l.id === req.params.id);
 	if (!listing) {
 		return res.status(404).json({ error: "Listing not found" });
@@ -227,6 +238,8 @@ app.get("/api/listings/:id/bids", (req: Request<{id: string}, Bid[]>, res: Respo
 
 	return res.json(bids.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()));
 })
+
+setInterval(closeExpiredListings, 1000);
 
 app.listen(PORT, () => {
 	console.log(`Server running at http://localhost:${PORT}`);

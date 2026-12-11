@@ -1,9 +1,11 @@
 import BidForm from "./BidForm";
 import type { Listing } from "../types";
 import BidHistory from "./BidHistory";
+import { formatCountdown } from "../utils/countdown";
 
 interface Props {
 	listing: Listing;
+	currentTime: number;
 	onBidSuccess: (updated: Listing) => void;
 }
 
@@ -17,7 +19,9 @@ function formatDate(iso: string): string {
 	});
 }
 
-export default function ListingDetail({ listing, onBidSuccess }: Props) {
+export default function ListingDetail({ listing, currentTime, onBidSuccess }: Props) {
+	const {countdown, color: countdownColor} = formatCountdown(listing.endsAt, currentTime);
+
 	return (
 		<div className="listing-detail">
 			{/* TODO: Image doesn't work on created listings, falls back to alt */}
@@ -54,6 +58,16 @@ export default function ListingDetail({ listing, onBidSuccess }: Props) {
 					<span className="meta-label">Current Bidder</span>
 					<span className="meta-value">
 						{listing.currentBidder ?? "No bids yet"}
+					</span>
+				</div>
+				<div className="meta-row">
+					<span className="meta-label">Time Remaining</span>
+					<span
+						className={`meta-value countdown--${listing.status === "closed" ? "ended" : countdownColor}`}
+					>
+						{listing.status === "closed"
+							? "Ended"
+							: countdown}
 					</span>
 				</div>
 				<div className="meta-row">

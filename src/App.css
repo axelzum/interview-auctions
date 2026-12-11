@@ -239,6 +239,26 @@ body {
 	color: #999;
 }
 
+.meta-value.countdown--blue,
+.listing-card__time.countdown--blue {
+	color: #2596be;
+}
+
+.meta-value.countdown--yellow,
+.listing-card__time.countdown--yellow {
+	color: #856404;
+}
+
+.meta-value.countdown--red,
+.listing-card__time.countdown--red {
+	color: #c62828;
+}
+
+.meta-value.countdown--ended,
+.listing-card__time.countdown--ended {
+	color: #999;
+}
+
 /* ============================================================
    Category badges
    ============================================================ */

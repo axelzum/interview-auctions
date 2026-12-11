@@ -22,6 +22,7 @@ interface Props {
 	onCreate: () => void;
 	onPageChange: (page: number) => void;
 	onPageSizeChange: (size: number) => void;
+	currentTime: number;
 }
 
 export default function ListingsPanel({
@@ -36,6 +37,7 @@ export default function ListingsPanel({
 	onCreate,
 	onPageChange,
 	onPageSizeChange,
+	currentTime
 }: Props) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState<ListingStatusFilter>("all");
@@ -150,6 +152,7 @@ export default function ListingsPanel({
 									listing={listing}
 									isSelected={listing.id === selectedId}
 									onClick={() => onSelect(listing)}
+									currentTime={currentTime}
 								/>
 							))}
 						</div>
