@@ -1,5 +1,6 @@
 import BidForm from "./BidForm";
 import type { Listing } from "../types";
+import BidHistory from "./BidHistory";
 
 interface Props {
 	listing: Listing;
@@ -59,10 +60,13 @@ export default function ListingDetail({ listing, onBidSuccess }: Props) {
 					<span className="meta-value">{formatDate(listing.endsAt)}</span>
 				</div>
 			</div>
-
 			{listing.status === "active" && (
 				<BidForm listing={listing} onBidSuccess={onBidSuccess} />
 			)}
+			<BidHistory
+				key={`${listing.id}-${listing.currentBid}`}
+				listingId={listing.id}
+			/>
 		</div>
 	);
 }

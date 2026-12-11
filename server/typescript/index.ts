@@ -21,11 +21,19 @@ interface Listing {
 	description: string;
 	category: Category;
 	startingPrice: number;
+	currentBidId: string | null;
 	currentBid: number;
 	currentBidder: string | null;
 	status: Status;
 	endsAt: string;
 	imageUrl: string;
+}
+
+interface Bid {
+	id: string;
+	bidder: string;
+	amount: number;
+	timestamp: Date;
 }
 
 interface BidRequest {
@@ -44,6 +52,8 @@ interface CreateListingRequest {
 const listings: Listing[] = JSON.parse(
 	readFileSync(join(__dirname, "data", "listings.json"), "utf-8"),
 );
+
+const bidsByListing: Record<string, Bid[]> = {};
 
 // ============================================================
 // App
@@ -73,6 +83,7 @@ app.post("/api/listings", (req: Request<{}, Listing, CreateListingRequest>, res:
 		description: "",
 		category: "implement",
 		startingPrice: 0,
+		currentBidId: null,
 		currentBid: 0,
 		currentBidder: null,
 		status: "active",
@@ -128,11 +139,38 @@ app.post("/api/listings/:id/bids", (req: Request<{id: string}, Listing, BidReque
 		});
 	}
 
-	listing.currentBid = bid.amount;
-	listing.currentBidder = bid.bidder.trim();
+	const newBid = {
+		id: randomUUID(),
+		bidder: bid.bidder.trim(),
+		amount: bid.amount,
+		timestamp: new Date()
+	};
+
+	listing.currentBid = newBid.amount;
+	listing.currentBidder = newBid.bidder;
+	listing.currentBidId = newBid.id;
+
+	if (!bidsByListing[listing.id]) {
+		bidsByListing[listing.id] = [newBid];
+	} else {
+		bidsByListing[listing.id].push(newBid);
+	}
 
 	return res.status(201).json(listing);
 });
+
+// GET /api/listings/:id/bids
+app.get("/api/listings/:id/bids", (req: Request<{id: string}, Bid[]>, res: Response<Bid[] | {error: string}>) => {
+	const listing = listings.find((l) => l.id === req.params.id);
+
+	if (!listing) {
+		return res.status(404).json({ error: "Listing not found" });
+	}
+
+	const bids = bidsByListing[req.params.id] ?? [];
+
+	return res.json(bids.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()));
+})
 
 app.listen(PORT, () => {
 	console.log(`Server running at http://localhost:${PORT}`);

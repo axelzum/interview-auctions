@@ -396,6 +396,50 @@ body {
 }
 
 /* ============================================================
+   Bid History
+   ============================================================ */
+.bid-history {
+	margin-top: 20px;
+}
+
+.bid-history__title {
+	font-size: 1rem;
+	font-weight: 600;
+	margin-bottom: 12px;
+	color: #1a1a1a;
+}
+
+.bid-history__table-wrapper {
+	overflow-x: auto;
+}
+
+.bid-history__table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+	text-align: left;
+}
+
+.bid-history__table th,
+.bid-history__table td {
+	padding: 10px 12px;
+	border-bottom: 1px solid #e5e5e5;
+}
+
+.bid-history__table th {
+	color: #666;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.bid-history__table td:nth-child(2) {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* ============================================================
    States
    ============================================================ */
 .state-message {
