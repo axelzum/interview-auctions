@@ -29,6 +29,18 @@ export async function getListings(
 	return res.json();
 }
 
+export async function getAllListings(): Promise<Listing[]> {
+	const firstPage = await getListings(1, 100);
+	const remainingPages = await Promise.all(
+		Array.from(
+			{ length: Math.max(0, firstPage.metadata.totalPages - 1) },
+			(_, index) => getListings(index + 2, firstPage.metadata.size),
+		),
+	);
+
+	return [firstPage, ...remainingPages].flatMap((response) => response.data);
+}
+
 export async function getListing(id: string): Promise<Listing> {
 	const res = await fetch(`/api/listings/${id}`);
 	if (!res.ok) throw new Error("Failed to fetch listing");

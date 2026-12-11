@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { PaginatedListings } from "../api/listings";
 import type { Listing } from "../types";
 import ListingCard from "./ListingCard";
 
@@ -15,7 +14,6 @@ interface Props {
 	selectedId: string | null;
 	page: number;
 	pageSize: number;
-	pagination: PaginatedListings | null;
 	loading: boolean;
 	error: string | null;
 	onSelect: (listing: Listing) => void;
@@ -30,22 +28,20 @@ export default function ListingsPanel({
 	selectedId,
 	page,
 	pageSize,
-	pagination,
 	loading,
 	error,
 	onSelect,
 	onCreate,
 	onPageChange,
 	onPageSizeChange,
-	currentTime
+	currentTime,
 }: Props) {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState<ListingStatusFilter>("all");
 	const [sortBy, setSortBy] = useState<ListingSort>("endsAt-asc");
 
-	// TODO: This sorting only applies to currently shown page. Need to query all listings and cache them in order to sort across all pages.
 	const normalizedQuery = searchQuery.trim().toLowerCase();
-	const visibleListings = listings
+	const filteredListings = listings
 		.filter((listing) => {
 			const matchesTitle = listing.title
 				.toLowerCase()
@@ -68,6 +64,12 @@ export default function ListingsPanel({
 					return 0;
 			}
 		});
+	const totalPages = Math.max(1, Math.ceil(filteredListings.length / pageSize));
+	const currentPage = Math.min(page, totalPages);
+	const visibleListings = filteredListings.slice(
+		(currentPage - 1) * pageSize,
+		currentPage * pageSize,
+	);
 
 	return (
 		<aside className="panel panel--left">
@@ -167,35 +169,33 @@ export default function ListingsPanel({
 						<button
 							type="button"
 							onClick={() => onPageChange(1)}
-							disabled={!pagination || page === 1}
+							disabled={currentPage === 1}
 						>
 							{"First"}
 						</button>
 						<div>
 							<button
 								type="button"
-								onClick={() => onPageChange(page - 1)}
-								disabled={!pagination?.links.prev}
+								onClick={() => onPageChange(currentPage - 1)}
+								disabled={currentPage === 1}
 							>
 								{"Previous"}
 							</button>
 							<span aria-live="polite" className="listing-pagination__label">
-								{`Page ${pagination?.metadata.page ?? page} of ${pagination?.metadata.totalPages ?? 1}`}
+								{`Page ${currentPage} of ${totalPages}`}
 							</span>
 							<button
 								type="button"
-								onClick={() => onPageChange(page + 1)}
-								disabled={!pagination?.links.next}
+								onClick={() => onPageChange(currentPage + 1)}
+								disabled={currentPage === totalPages}
 							>
 								{"Next"}
 							</button>
 						</div>
 						<button
 							type="button"
-							onClick={() =>
-								onPageChange(pagination?.metadata.totalPages ?? page)
-							}
-							disabled={!pagination || page === pagination.metadata.totalPages}
+							onClick={() => onPageChange(totalPages)}
+							disabled={currentPage === totalPages}
 						>
 							{"Last"}
 						</button>

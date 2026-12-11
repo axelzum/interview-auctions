@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-	getListings,
-	subscribeToBids,
-	type PaginatedListings,
-} from "./api/listings";
+import { getAllListings, subscribeToBids } from "./api/listings";
 import CreateListingForm from "./components/CreateListingForm";
 import ListingDetail from "./components/ListingDetail";
 import ListingsPanel from "./components/ListingsPanel";
@@ -15,7 +11,6 @@ export default function App() {
 	const [currentTime, setCurrentTime] = useState(() => Date.now());
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(2);
-	const [pagination, setPagination] = useState<PaginatedListings | null>(null);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [showCreateForm, setShowCreateForm] = useState(false);
 	const [loading, setLoading] = useState(true);
@@ -24,18 +19,15 @@ export default function App() {
 	useEffect(() => {
 		setLoading(true);
 		setError(null);
-		getListings(page, pageSize)
-			.then((response) => {
-				setListings(response.data);
-				setPagination(response);
-			})
+		getAllListings()
+			.then(setListings)
 			.catch((err) =>
 				setError(
 					err instanceof Error ? err.message : "Failed to load listings",
-				)
+				),
 			)
 			.finally(() => setLoading(false));
-	}, [page, pageSize]);
+	}, []);
 
 	useEffect(() => {
 		const timer = window.setInterval(() => {
@@ -84,13 +76,9 @@ export default function App() {
 		setSelectedId(listing.id);
 		setShowCreateForm(false);
 		try {
-			const latestPage = await getListings(
-				pagination?.metadata.totalPages ?? 1,
-				pageSize,
-			);
-			setListings(latestPage.data);
-			setPagination(latestPage);
-			setPage(latestPage.metadata.totalPages);
+			const allListings = await getAllListings();
+			setListings(allListings);
+			setPage(Math.max(1, Math.ceil(allListings.length / pageSize)));
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to load listings");
 		}
@@ -108,7 +96,6 @@ export default function App() {
 					selectedId={selectedId}
 					page={page}
 					pageSize={pageSize}
-					pagination={pagination}
 					loading={loading}
 					error={error}
 					currentTime={currentTime}
