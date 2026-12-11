@@ -6,6 +6,7 @@ import ListingsPanel from "./components/ListingsPanel";
 import type { Listing } from "./types";
 
 export default function App() {
+	// TODO: SOOO much prop drilling. Add React Context.
 	const [listings, setListings] = useState<Listing[]>([]);
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(2);

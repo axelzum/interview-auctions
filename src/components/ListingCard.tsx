@@ -28,6 +28,7 @@ export default function ListingCard({ listing, isSelected, onClick }: Props) {
 			tabIndex={0}
 			onKeyDown={(e) => e.key === "Enter" && onClick()}
 		>
+			{/* TODO: Image doesn't work on created listings, falls back to alt */}
 			<img
 				src={listing.imageUrl}
 				alt={listing.title}

@@ -121,10 +121,12 @@ body {
 .listing-controls {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 12px;
 	margin-bottom: 12px;
 }
 
+.listing-controls__filter,
 .listing-controls__size {
 	display: flex;
 	align-items: center;
@@ -133,6 +135,8 @@ body {
 	font-size: 0.8rem;
 }
 
+.listing-controls__filter input,
+.listing-controls__filter select,
 .listing-controls__size select {
 	padding: 5px 8px;
 	border: 1px solid #ccc;

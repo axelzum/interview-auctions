@@ -20,6 +20,7 @@ function formatDate(iso: string): string {
 export default function ListingDetail({ listing, onBidSuccess }: Props) {
 	return (
 		<div className="listing-detail">
+			{/* TODO: Image doesn't work on created listings, falls back to alt */}
 			<img
 				src={listing.imageUrl}
 				alt={listing.title}
