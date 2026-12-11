@@ -55,13 +55,13 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
 
 // GET /api/listings
-app.get("/api/listings", (_req: Request, res: Response) => {
+app.get("/api/listings", (_req: Request, res: Response<Listing[]>) => {
 	res.json(listings);
 });
 
 // POST /api/listings
-app.post("/api/listings", (req: Request, res: Response) => {
-	const { title } = req.body as CreateListingRequest;
+app.post("/api/listings", (req: Request<{}, Listing, CreateListingRequest>, res: Response<Listing | {error: string}>) => {
+	const { title } = req.body;
 
 	if (!title || typeof title !== "string" || title.trim() === "") {
 		return res.status(400).json({ error: "Title is required" });
@@ -85,7 +85,7 @@ app.post("/api/listings", (req: Request, res: Response) => {
 });
 
 // GET /api/listings/:id
-app.get("/api/listings/:id", (req: Request, res: Response) => {
+app.get("/api/listings/:id", (req: Request<{id: string}, Listing>, res: Response<Listing | {error: string}>) => {
 	const listing = listings.find((l) => l.id === req.params.id);
 	if (!listing) {
 		return res.status(404).json({ error: "Listing not found" });
@@ -94,7 +94,7 @@ app.get("/api/listings/:id", (req: Request, res: Response) => {
 });
 
 // POST /api/listings/:id/bids
-app.post("/api/listings/:id/bids", (req: Request, res: Response) => {
+app.post("/api/listings/:id/bids", (req: Request<{id: string}, Listing, BidRequest>, res: Response<Listing | {error: string}>) => {
 	const listing = listings.find((l) => l.id === req.params.id);
 	if (!listing) {
 		return res.status(404).json({ error: "Listing not found" });
@@ -106,7 +106,7 @@ app.post("/api/listings/:id/bids", (req: Request, res: Response) => {
 			.json({ error: "This listing is not currently active" });
 	}
 
-	const bid = req.body as BidRequest;
+	const bid = req.body;
 
 	if (
 		!bid.bidder ||
@@ -122,7 +122,7 @@ app.post("/api/listings/:id/bids", (req: Request, res: Response) => {
 			.json({ error: "Bid amount must be a positive number" });
 	}
 
-	if (bid.amount >= listing.currentBid) {
+	if (bid.amount <= listing.currentBid) {
 		return res.status(400).json({
 			error: `Bid must be greater than the current bid of $${listing.currentBid.toLocaleString()}`,
 		});

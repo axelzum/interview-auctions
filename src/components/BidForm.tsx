@@ -11,11 +11,9 @@ export default function BidForm({ listing, onBidSuccess }: Props) {
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
-	const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-		e.preventDefault();
+	const handleSubmit = async (data: FormData) => {
 		setError(null);
 
-		const data = new FormData(e.currentTarget);
 		const bidder = (data.get("bidder") as string).trim();
 		const numAmount = parseFloat(data.get("amount") as string);
 
@@ -32,7 +30,6 @@ export default function BidForm({ listing, onBidSuccess }: Props) {
 		try {
 			const updated = await placeBid(listing.id, bidder, numAmount);
 			onBidSuccess(updated);
-			e.currentTarget.reset();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "Failed to place bid");
 		} finally {
@@ -41,7 +38,7 @@ export default function BidForm({ listing, onBidSuccess }: Props) {
 	};
 
 	return (
-		<form className="bid-form" onSubmit={handleSubmit}>
+		<form className="bid-form" action={handleSubmit}>
 			<h4 className="bid-form__title">Place a Bid</h4>
 			{error && <div className="bid-form__error">{error}</div>}
 			<div className="bid-form__field">
