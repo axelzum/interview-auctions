@@ -49,7 +49,7 @@ export default function ListingsPanel({
 				<>
 					<div className="listing-controls">
 						<label className="listing-controls__size">
-							{'Results per page'}
+							{"Results per page"}
 							<select
 								value={pageSize}
 								onChange={(event) =>
@@ -62,43 +62,6 @@ export default function ListingsPanel({
 								<option value={8}>8</option>
 							</select>
 						</label>
-						<nav className="listing-pagination" aria-label="Listings pages">
-							<button
-								type="button"
-								onClick={() => onPageChange(1)}
-								disabled={!pagination || page === 1}
-							>
-								{'First'}
-							</button>
-							<button
-								type="button"
-								onClick={() => onPageChange(page - 1)}
-								disabled={!pagination?.links.prev}
-							>
-								{'Previous'}
-							</button>
-							<span aria-live="polite">
-								{`Page ${pagination?.metadata.page ?? page} of ${pagination?.metadata.totalPages ?? 1}`}
-							</span>
-							<button
-								type="button"
-								onClick={() => onPageChange(page + 1)}
-								disabled={!pagination?.links.next}
-							>
-								{'Next'}
-							</button>
-							<button
-								type="button"
-								onClick={() =>
-									onPageChange(pagination?.metadata.totalPages ?? page)
-								}
-								disabled={
-									!pagination || page === pagination.metadata.totalPages
-								}
-							>
-								{'Last'}
-							</button>
-						</nav>
 					</div>
 					<div className="listing-grid">
 						{listings.map((listing) => (
@@ -110,6 +73,43 @@ export default function ListingsPanel({
 							/>
 						))}
 					</div>
+					<nav className="listing-pagination" aria-label="Listings pages">
+						<button
+							type="button"
+							onClick={() => onPageChange(1)}
+							disabled={!pagination || page === 1}
+						>
+							{"First"}
+						</button>
+						<div>
+						<button
+							type="button"
+							onClick={() => onPageChange(page - 1)}
+							disabled={!pagination?.links.prev}
+						>
+							{"Previous"}
+						</button>
+						<span aria-live="polite" className="listing-pagination__label">
+							{`Page ${pagination?.metadata.page ?? page} of ${pagination?.metadata.totalPages ?? 1}`}
+						</span>
+						<button
+							type="button"
+							onClick={() => onPageChange(page + 1)}
+							disabled={!pagination?.links.next}
+						>
+							{"Next"}
+						</button>
+						</div>
+						<button
+							type="button"
+							onClick={() =>
+								onPageChange(pagination?.metadata.totalPages ?? page)
+							}
+							disabled={!pagination || page === pagination.metadata.totalPages}
+						>
+							{"Last"}
+						</button>
+					</nav>
 				</>
 			)}
 		</aside>

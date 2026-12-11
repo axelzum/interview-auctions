@@ -121,7 +121,6 @@ body {
 .listing-controls {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: 12px;
 	margin-bottom: 12px;
 }
@@ -146,9 +145,16 @@ body {
 .listing-pagination {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	margin-top: 16px;
 	color: #555;
 	font-size: 0.8rem;
+}
+
+.listing-pagination__label {
+	padding: 0 8px;
 }
 
 .listing-pagination button {
