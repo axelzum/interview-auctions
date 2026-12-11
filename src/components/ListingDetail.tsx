@@ -19,7 +19,11 @@ function formatDate(iso: string): string {
 	});
 }
 
-export default function ListingDetail({ listing, currentTime, onBidSuccess }: Props) {
+export default function ListingDetail({
+	listing,
+	currentTime,
+	onBidSuccess,
+}: Props) {
 	const {countdown, color: countdownColor} = formatCountdown(listing.endsAt, currentTime);
 
 	return (
@@ -78,10 +82,7 @@ export default function ListingDetail({ listing, currentTime, onBidSuccess }: Pr
 			{listing.status === "active" && (
 				<BidForm listing={listing} onBidSuccess={onBidSuccess} />
 			)}
-			<BidHistory
-				key={`${listing.id}-${listing.currentBid}`}
-				listingId={listing.id}
-			/>
+			<BidHistory listingId={listing.id} />
 		</div>
 	);
 }

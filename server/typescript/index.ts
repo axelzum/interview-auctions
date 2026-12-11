@@ -70,6 +70,7 @@ const listings: Listing[] = JSON.parse(
 );
 
 const bidsByListing: Record<string, Bid[]> = {};
+const bidSubscribers = new Set<Response>();
 
 function closeExpiredListings(currentTime = Date.now()): void {
 	for (const listing of listings) {
@@ -223,7 +224,29 @@ app.post("/api/listings/:id/bids", (req: Request<{id: string}, Listing, BidReque
 		bidsByListing[listing.id].push(newBid);
 	}
 
+	const bidEvent = JSON.stringify({ listingId: listing.id, bid: newBid });
+	for (const subscriber of bidSubscribers) {
+		subscriber.write(`event: bid\ndata: ${bidEvent}\n\n`);
+	}
+
 	return res.status(201).json(listing);
+});
+
+// GET /api/bids/events
+app.get("/api/bids/events", (_req: Request, res: Response) => {
+	res.set({
+		"Cache-Control": "no-cache",
+		Connection: "keep-alive",
+		"Content-Type": "text/event-stream",
+	});
+	res.flushHeaders();
+	res.write(": connected\n\n");
+
+	bidSubscribers.add(res);
+
+	res.on("close", () => {
+		bidSubscribers.delete(res);
+	});
 });
 
 // GET /api/listings/:id/bids

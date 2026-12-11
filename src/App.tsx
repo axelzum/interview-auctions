@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
-import { getListings, type PaginatedListings } from "./api/listings";
+import { useCallback, useEffect, useState } from "react";
+import {
+	getListings,
+	subscribeToBids,
+	type PaginatedListings,
+} from "./api/listings";
 import CreateListingForm from "./components/CreateListingForm";
 import ListingDetail from "./components/ListingDetail";
 import ListingsPanel from "./components/ListingsPanel";
-import type { Listing } from "./types";
+import type { Bid, Listing } from "./types";
 
 export default function App() {
 	// TODO: SOOO much prop drilling. Add React Context.
@@ -61,6 +65,20 @@ export default function App() {
 	const handleBidSuccess = (updated: Listing) => {
 		setListings((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
 	};
+
+	const handleBidReceived = useCallback((listingId: string, bid: Bid) => {
+		setListings((prev) =>
+			prev.map((listing) =>
+				listing.id === listingId && bid.amount > listing.currentBid
+					? { ...listing, currentBid: bid.amount, currentBidder: bid.bidder }
+					: listing,
+			),
+		);
+	}, []);
+
+	useEffect(() => {
+		return subscribeToBids(handleBidReceived);
+	}, [handleBidReceived]);
 
 	const handleListingCreated = async (listing: Listing) => {
 		setSelectedId(listing.id);

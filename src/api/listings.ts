@@ -70,3 +70,33 @@ export async function getBids(listingId: string): Promise<Bid[]> {
 	if (!res.ok) throw new Error("Failed to fetch bids");
 	return res.json();
 }
+
+type BidListener = (listingId: string, bid: Bid) => void;
+
+const bidListeners = new Set<BidListener>();
+let bidEventSource: EventSource | null = null;
+
+export function subscribeToBids(onBid: BidListener): () => void {
+	bidListeners.add(onBid);
+
+	if (!bidEventSource) {
+		bidEventSource = new EventSource("/api/bids/events");
+		bidEventSource.addEventListener("bid", (event: MessageEvent) => {
+			if (event.data) {
+				const { listingId, bid } = JSON.parse(event.data) as {
+					listingId: string;
+					bid: Bid;
+				};
+				bidListeners.forEach((listener) => listener(listingId, bid));
+			}
+		});
+	}
+
+	return () => {
+		bidListeners.delete(onBid);
+		if (bidListeners.size === 0) {
+			bidEventSource?.close();
+			bidEventSource = null;
+		}
+	};
+}

@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
-import { getBids } from "../api/listings";
+import { getBids, subscribeToBids } from "../api/listings";
 import type { Bid } from "../types";
 
 interface Props {
 	listingId: string;
+}
+
+function mergeBids(...lists: Bid[][]): Bid[] {
+	const bidsById = new Map<string, Bid>();
+	for (const bid of lists.flat()) {
+		bidsById.set(bid.id, bid);
+	}
+	return [...bidsById.values()].sort(
+		(a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
+	);
 }
 
 export default function BidHistory({ listingId }: Props) {
@@ -12,13 +22,38 @@ export default function BidHistory({ listingId }: Props) {
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
+		let active = true;
 		setLoading(true);
 		setError(null);
+		setBids([]);
+
+		const unsubscribe = subscribeToBids((eventListingId, bid) => {
+			if (active && eventListingId === listingId) {
+				setBids((current) => mergeBids([bid], current));
+			}
+		});
 
 		getBids(listingId)
-			.then((data) => setBids(data))
-			.catch((err) => setError(err instanceof Error ? err.message : "Failed to load bids"))
-			.finally(() => setLoading(false));
+			.then((data) => {
+				if (active) {
+					setBids((current) => mergeBids(data, current));
+				}
+			})
+			.catch((err) => {
+				if (active) {
+					setError(err instanceof Error ? err.message : "Failed to load bids");
+				}
+			})
+			.finally(() => {
+				if (active) {
+					setLoading(false);
+				}
+			});
+
+		return () => {
+			active = false;
+			unsubscribe();
+		};
 	}, [listingId]);
 
 	return (
